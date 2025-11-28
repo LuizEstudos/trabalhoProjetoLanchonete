@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Lanchonete</title>
+
+  <style>
+    body {
+      font-family: Arial;
+      padding: 20px;
+      display: flex;
+      gap: 40px;
+      background: #f3f3f3;
+    }
+
+    #produtos, #carrinho {
+      width: 50%;
+    }
+
+    h2 {
+      margin-top: 0;
+    }
+
+    .produto, .item {
+      background: #fff;
+      border-radius: 8px;
+      padding: 15px;
+      box-shadow: 0 0 5px rgba(0,0,0,0.1);
+      margin-bottom: 15px;
+    }
+
+    .produto button, .item button {
+      padding: 5px 10px;
+      margin: 5px;
+      cursor: pointer;
+      border: none;
+      background: #4caf50;
+      color: #fff;
+      border-radius: 5px;
+    }
+
+    .item button {
+      background: #1976d2;
+    }
+
+    .remover {
+      background: #d32f2f !important;
+    }
+
+    .controls {
+      margin-top: 10px;
+    }
+
+    #total {
+      margin-top: 20px;
+      font-weight: bold;
+      font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LISTA DE PRODUTOS -->
+  <div id="produtos">
+    <h2>Cardápio</h2>
+  </div>
+
+  <!-- CARRINHO -->
+  <div id="carrinho">
+    <h2>Seu Carrinho</h2>
+    <div id="lista-carrinho"></div>
+
+    <h3 id="total"></h3>
+
+    <a href="finalizar.html">
+      <button style="margin-top:15px; background:#ff9800; padding:10px 20px">
+        Finalizar Compra
+      </button>
+    </a>
+  </div>
+
+  <script>
+    const produtos = [
+      { id: 1, nome: "X-Burguer", preco: 16.90 },
+      { id: 2, nome: "X-Salada", preco: 18.90 },
+      { id: 3, nome: "X-Bacon", preco: 22.50 },
+      { id: 4, nome: "Batata Frita Média", preco: 10.00 },
+      { id: 5, nome: "Batata Frita Grande", preco: 14.00 },
+      { id: 6, nome: "Coca-Cola Lata", preco: 6.50 },
+      { id: 7, nome: "Guaraná Lata", preco: 6.00 },
+      { id: 8, nome: "Suco Natural", preco: 8.00 },
+      { id: 9, nome: "Milkshake", preco: 12.00 },
+    ];
+
+    function salvarCarrinho(carrinho) {
+      localStorage.setItem("carrinho", JSON.stringify(carrinho));
+    }
+
+    function carregarCarrinho() {
+      return JSON.parse(localStorage.getItem("carrinho")) || [];
+    }
+
+    function adicionar(id) {
+      let carrinho = carregarCarrinho();
+      let item = carrinho.find(x => x.id === id);
+
+      if (item) {
+        item.qtd++;
+      } else {
+        const produto = produtos.find(p => p.id === id);
+        carrinho.push({ ...produto, qtd: 1 });
+      }
+
+      salvarCarrinho(carrinho);
+      exibirCarrinho();
+    }
+
+    function aumentar(id) {
+      let carrinho = carregarCarrinho();
+      let item = carrinho.find(x => x.id === id);
+      item.qtd++;
+      salvarCarrinho(carrinho);
+      exibirCarrinho();
+    }
+
+    function diminuir(id) {
+      let carrinho = carregarCarrinho();
+      let item = carrinho.find(x => x.id === id);
+
+      if (item.qtd > 1) {
+        item.qtd--;
+      } else {
+        carrinho = carrinho.filter(x => x.id !== id);
+      }
+
+      salvarCarrinho(carrinho);
+      exibirCarrinho();
+    }
+
+    function remover(id) {
+      let carrinho = carregarCarrinho().filter(x => x.id !== id);
+      salvarCarrinho(carrinho);
+      exibirCarrinho();
+    }
+
+    function exibirProdutos() {
+      const div = document.getElementById("produtos");
+
+      produtos.forEach(p => {
+        div.innerHTML += `
+          <div class="produto">
+            <h3>${p.nome}</h3>
+            <p>Preço: R$ ${p.preco.toFixed(2)}</p>
+            <button onclick="adicionar(${p.id})">Adicionar ao carrinho</button>
+          </div>
+        `;
+      });
+    }
+
+    function exibirCarrinho() {
+      const lista = document.getElementById("lista-carrinho");
+      const carrinho = carregarCarrinho();
+
+      lista.innerHTML = "";
+      let total = 0;
+
+      carrinho.forEach(item => {
+        const subtotal = item.preco * item.qtd;
+        total += subtotal;
+
+        lista.innerHTML += `
+          <div class="item">
+            <strong>${item.nome}</strong><br>
+            Preço: R$ ${item.preco.toFixed(2)}<br>
+            Quantidade: ${item.qtd}<br>
+            Subtotal: R$ ${subtotal.toFixed(2)}
+
+            <div class="controls">
+              <button onclick="aumentar(${item.id})">+</button>
+              <button onclick="diminuir(${item.id})">-</button>
+              <button class="remover" onclick="remover(${item.id})">Remover</button>
+            </div>
+          </div>
+        `;
+      });
+
+      document.getElementById("total").innerText = 
+        "Total: R$ " + total.toFixed(2);
+    }
+
+    exibirProdutos();
+    exibirCarrinho();
+  </script>
+</body>
+</html>

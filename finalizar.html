@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Finalizar Compra</title>
+  <style>
+    body { font-family: Arial; padding: 20px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+    h1 { margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+  <h1>Finalizar Compra</h1>
+
+  <table id="tabela">
+    <tr>
+      <th>Produto</th>
+      <th>Preço</th>
+      <th>Qtd</th>
+      <th>Total</th>
+    </tr>
+  </table>
+
+  <h2 id="total-geral"></h2>
+
+  <button onclick="finalizar()">Confirmar Pedido</button>
+
+  <script>
+    function carregarCarrinho() {
+      return JSON.parse(localStorage.getItem("carrinho")) || [];
+    }
+
+    function listarCarrinho() {
+      const carrinho = carregarCarrinho();
+      const tabela = document.getElementById("tabela");
+
+      let totalGeral = 0;
+
+      carrinho.forEach(item => {
+        const subtotal = item.preco * item.qtd;
+        totalGeral += subtotal;
+
+        tabela.innerHTML += `
+          <tr>
+            <td>${item.nome}</td>
+            <td>R$ ${item.preco.toFixed(2)}</td>
+            <td>${item.qtd}</td>
+            <td>R$ ${subtotal.toFixed(2)}</td>
+          </tr>
+        `;
+      });
+
+      document.getElementById("total-geral").innerText =
+        "Total Geral: R$ " + totalGeral.toFixed(2);
+    }
+
+    function finalizar() {
+      alert("Pedido finalizado com sucesso!");
+      localStorage.removeItem("carrinho");
+      window.location.href = "index.html";
+    }
+
+    listarCarrinho();
+  </script>
+</body>
+</html>
